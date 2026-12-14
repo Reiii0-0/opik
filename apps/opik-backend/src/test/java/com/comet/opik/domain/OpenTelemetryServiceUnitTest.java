@@ -3,6 +3,7 @@ package com.comet.opik.domain;
 import com.comet.opik.api.Project;
 import com.comet.opik.api.SpanBatch;
 import com.comet.opik.api.TraceBatch;
+import com.comet.opik.domain.threads.TraceThreadService;
 import com.comet.opik.infrastructure.JacksonConfig;
 import com.comet.opik.infrastructure.OpenTelemetryConfig;
 import com.comet.opik.infrastructure.auth.RequestContext;
@@ -76,6 +77,8 @@ class OpenTelemetryServiceUnitTest {
     @Mock
     private ProjectService projectService;
     @Mock
+    private TraceThreadService traceThreadService;
+    @Mock
     private RedissonReactiveClient redisson;
     @Mock
     private RedissonClient redissonClient;
@@ -111,7 +114,7 @@ class OpenTelemetryServiceUnitTest {
                 .build();
         var jacksonConfig = JacksonConfig.builder().maxDocumentLength(MAX_DOCUMENT_LENGTH).build();
         service = new OpenTelemetryServiceImpl(config, jacksonConfig, traceService, spanService, projectService,
-                redisson, redissonClient);
+                traceThreadService, redisson, redissonClient);
 
         when(projectService.getOrCreate(projectName)).thenReturn(Mono.just(podamFactory.manufacturePojo(Project.class)
                 .toBuilder().id(projectId).name(projectName).build()));
